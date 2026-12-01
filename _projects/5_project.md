@@ -1,7 +1,7 @@
 ---
 layout: page
-title: a devnāgarī and romanāgrī writer
-description: a simple app for transliterating Hindi script into Roman and IPA notation.
+title: a devanāgarī and romanāgrī writer
+description: converts devanāgarī input to romanāgrī and IPA, with optional diacritic editing.
 img:
 redirect: /assets/html/writer.html
 importance: 5
