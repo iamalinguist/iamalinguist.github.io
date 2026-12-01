@@ -209,9 +209,9 @@ ninja.data = [{
           description: "a volunteering project to teach and produce effective content on grammar of Hindi etc.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/4_project/";
-            },},{id: "projects-a-devnāgarī-and-romanāgrī-writer",
-          title: 'a devnāgarī and romanāgrī writer',
-          description: "a simple app for transliterating Hindi script into Roman and IPA notation.",
+            },},{id: "projects-a-devanāgarī-and-romanāgrī-writer",
+          title: 'a devanāgarī and romanāgrī writer',
+          description: "converts devanāgarī input to romanāgrī and IPA, with optional diacritic editing.",
           section: "Projects",handler: () => {
               window.location.href = "/projects/5_project/";
             },},{id: "projects-a-latex-course-in-hindi-for-researchers",
