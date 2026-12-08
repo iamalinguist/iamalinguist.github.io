@@ -47,6 +47,42 @@
             font-weight:700;
             text-align:left;
          }
+         .writer-input-heading {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+         }
+         .voice-input-button {
+            flex:0 0 auto;
+            padding:8px 12px;
+            border:1px solid #d8deea;
+            border-radius:8px;
+            background:#f7f8fc;
+            color:#364157;
+            font:600 14px Arial, Helvetica, sans-serif;
+            cursor:pointer;
+         }
+         .voice-input-button:hover:not(:disabled) {
+            border-color:#aab4ca;
+            background:#f5f7fb;
+         }
+         .voice-input-button[aria-pressed="true"] {
+            border-color:#d94b55;
+            background:#fff0f1;
+            color:#a51f2b;
+         }
+         .voice-input-button:disabled {
+            cursor:not-allowed;
+            opacity:.55;
+         }
+         .voice-input-status {
+            min-height:18px;
+            margin:0;
+            color:#596579;
+            font-size:13px;
+            line-height:1.4;
+         }
          .writer-panel textarea {
             box-sizing:border-box;
             display:block;
@@ -150,7 +186,11 @@
    <body class="writer-body">
       <div class="writer-layout">
          <section class="writer-panel writer-input-panel">
-            <h2>Devanāgarī input</h2>
+            <div class="writer-input-heading">
+               <h2>Devanāgarī input</h2>
+               <button id="voice-input-button" class="voice-input-button" type="button" aria-pressed="false" title="Speak Hindi into the Devanagari input">🎙 Speak</button>
+            </div>
+            <p id="voice-input-status" class="voice-input-status" role="status" aria-live="polite"></p>
             <textarea class="save" name="TextToConvert" id="legacy_text" placeholder="Type or paste devanāgarī text here..."></textarea>
          </section>
          <section class="writer-panel">
@@ -215,7 +255,7 @@
          var supported = '',
            unsupported = 'Oh no! Your browser does not support localStorage.';
          if (window.localStorage) {
-           $('.save').keyup(function () {
+           $('.save').on('input', function () {
                localStorage.setItem(this.name, this.value);
            }).val(function () {
                return localStorage.getItem(this.name) || supported

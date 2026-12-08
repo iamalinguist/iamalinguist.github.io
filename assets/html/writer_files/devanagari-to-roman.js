@@ -33,6 +33,8 @@
   const input = document.getElementById("legacy_text");
   const romanOutput = document.getElementById("roman_text");
   const ipaOutput = document.getElementById("unicode_text");
+  const voiceInputButton = document.getElementById("voice-input-button");
+  const voiceInputStatus = document.getElementById("voice-input-status");
 
   function toRomanagri(text) {
     const characters = Array.from(text);
@@ -86,6 +88,95 @@
 
   input.addEventListener("input", updateWriterOutputs);
   window.updateWriterOutputs = updateWriterOutputs;
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    voiceInputButton.disabled = true;
+    voiceInputButton.title = "Hindi voice input is not supported in this browser.";
+    voiceInputStatus.textContent = "Voice input is not supported in this browser. Try Chrome or Edge.";
+  } else {
+    const recognition = new SpeechRecognition();
+    let shouldListen = false;
+    let voicePrefix = "";
+    let voiceSuffix = "";
+
+    recognition.lang = "hi-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    function setVoiceButtonListening(listening) {
+      voiceInputButton.setAttribute("aria-pressed", String(listening));
+      voiceInputButton.textContent = listening ? "■ Stop" : "🎙 Speak";
+    }
+
+    recognition.onstart = function () {
+      setVoiceButtonListening(true);
+      voiceInputStatus.textContent = "Listening in Hindi. Click Stop when you are finished.";
+    };
+
+    recognition.onresult = function (event) {
+      let transcript = "";
+      for (let index = 0; index < event.results.length; index += 1) {
+        transcript += event.results[index][0].transcript;
+      }
+
+      let spokenText = transcript;
+      if (/[\p{L}\p{M}\p{N}]$/u.test(voicePrefix) && /^[\p{L}\p{M}\p{N}]/u.test(spokenText)) {
+        spokenText = " " + spokenText;
+      }
+      if (/[\p{L}\p{M}\p{N}]$/u.test(spokenText) && /^[\p{L}\p{M}\p{N}]/u.test(voiceSuffix)) {
+        spokenText += " ";
+      }
+
+      input.value = voicePrefix + spokenText + voiceSuffix;
+      const caret = voicePrefix.length + spokenText.length;
+      input.setSelectionRange(caret, caret);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    recognition.onerror = function (event) {
+      shouldListen = false;
+      setVoiceButtonListening(false);
+      const messages = {
+        "not-allowed": "Microphone access was blocked. Check your browser permissions.",
+        "service-not-allowed": "The browser's speech recognition service is unavailable.",
+        "audio-capture": "No microphone was found. Check your microphone connection.",
+        network: "Speech recognition needs a network connection. Please try again.",
+        "language-not-supported": "Hindi speech recognition is not supported by this browser.",
+        "no-speech": "No speech was detected. Click Speak to try again."
+      };
+      voiceInputStatus.textContent = messages[event.error] || "Voice input stopped. Please try again.";
+    };
+
+    recognition.onend = function () {
+      setVoiceButtonListening(false);
+      if (shouldListen) {
+        shouldListen = false;
+        voiceInputStatus.textContent = "Voice input stopped.";
+      }
+    };
+
+    voiceInputButton.addEventListener("click", function () {
+      if (shouldListen) {
+        shouldListen = false;
+        voiceInputStatus.textContent = "Stopping voice input...";
+        recognition.stop();
+        return;
+      }
+
+      voicePrefix = input.value.slice(0, input.selectionStart);
+      voiceSuffix = input.value.slice(input.selectionEnd);
+      shouldListen = true;
+      voiceInputStatus.textContent = "Starting Hindi voice input...";
+      try {
+        recognition.start();
+      } catch (error) {
+        shouldListen = false;
+        setVoiceButtonListening(false);
+        voiceInputStatus.textContent = "Could not start voice input. Check microphone permissions and try again.";
+      }
+    });
+  }
 
   diacriticToggle.addEventListener("click", function () {
     const isExpanded = diacriticToggle.getAttribute("aria-expanded") === "true";
